@@ -1,0 +1,87 @@
+CONTROLE HORTIFRÚTI — VERSÃO APP (PWA)
+======================================
+
+O que tem nesta pasta
+---------------------
+index.html            -> o programa (já com seus 14 produtos dentro)
+manifest.webmanifest  -> faz o navegador reconhecer como app
+sw.js                 -> deixa funcionar sem internet
+icon-192.png / icon-512.png -> ícone do app
+
+
+IMPORTANTE: 1 APARELHO OFICIAL
+------------------------------
+Cada celular guarda os seus próprios dados. Não existe sincronização
+automática entre aparelhos. Escolha UM aparelho (o do caixa, ou um
+tablet) e use sempre ele. Todo mundo lança nesse aparelho.
+
+
+COMO PUBLICAR (escolha UMA opção)
+---------------------------------
+
+OPÇÃO A — Netlify Drop (mais fácil, cerca de 5 minutos)
+1. Acesse https://app.netlify.com/drop
+2. Crie a conta grátis (e-mail ou Google)
+3. Arraste a pasta "pwa" inteira para a página
+4. Ele te dá um endereço tipo: https://nome-estranho.netlify.app
+5. Abra esse endereço no Chrome do celular
+
+  ATENÇÃO: faça isso UMA vez. Se você arrastar a pasta de novo e criar
+  outro site, o endereço muda e os dados não vão junto. Para atualizar,
+  use o botão "Deploys" do MESMO site.
+
+OPÇÃO B — GitHub Pages (endereço fixo e grátis, sem prazo)
+1. Crie uma conta grátis em https://github.com
+2. Clique no "+" no canto superior direito > "New repository"
+3. Nome: hortifruti
+   Marque "Public" (no plano grátis o Pages só funciona em repositório
+   público) e clique em "Create repository"
+4. Na página do repositório, clique em "uploading an existing file"
+5. Arraste os 5 arquivos de DENTRO da pasta pwa:
+   index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
+   (o index.html precisa ficar na raiz do repositório, não dentro de
+   uma subpasta)
+6. Clique no botão verde "Commit changes"
+7. Vá em "Settings" (engrenagem no topo) > "Pages" (menu da esquerda)
+8. Em "Source" escolha "Deploy from a branch"
+   Em "Branch" escolha "main" e a pasta "/ (root)" > "Save"
+9. Espere 1 a 2 minutos e atualize a página. Vai aparecer o endereço:
+   https://SEU-USUARIO.github.io/hortifruti/
+10. Abra esse endereço no Chrome do celular
+
+  PARA ATUALIZAR O APP DEPOIS: entre no repositório, clique no
+  index.html > ícone de lápis (ou "Upload files") > envie o arquivo
+  novo > "Commit changes". Em 1 a 2 minutos o celular pega a versão
+  nova (feche e abra o app duas vezes).
+
+  OBSERVAÇÃO: o repositório é público, então quem tiver o endereço
+  consegue ver o app e os preços de custo dos produtos. Os lançamentos
+  do dia (vendas, perdas, retiradas) NÃO vão para o GitHub: eles ficam
+  só no celular. Nunca envie o arquivo de backup .json para o GitHub.
+
+
+INSTALAR NO CELULAR
+-------------------
+1. Abra o endereço no Chrome (Android)
+2. Toque nos 3 pontinhos (canto superior direito)
+3. Toque em "Instalar aplicativo" ou "Adicionar à tela inicial"
+4. Pronto: aparece o ícone verde na tela, abre em tela cheia,
+   e funciona sem internet depois da primeira vez.
+
+
+LEVAR SEUS DADOS PARA O CELULAR
+-------------------------------
+Antes de instalar, no computador:
+1. Abra a planilha e clique em "Salvar backup"
+2. Mande o arquivo .json para o celular (WhatsApp para você mesmo)
+No celular, dentro do app:
+3. Clique em "Restaurar backup" e escolha o arquivo
+
+
+REGRAS QUE VALEM OURO
+---------------------
+- Toda semana: "Salvar backup" e guardar o arquivo.
+- Não limpe os dados do Chrome no celular, senão o app volta vazio
+  (recupera pelo backup).
+- Se publicar uma versão nova do app, troque o número da VERSAO
+  dentro do arquivo sw.js (ex: hortifruti-v3) para forçar a atualização.

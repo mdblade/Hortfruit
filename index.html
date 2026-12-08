@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hortifruti">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Controle Hortifrúti</title>
+<style>
+  :root{
+    --verde:#00ff88;
+    --verde-esc:#00b35f;
+    --verde-claro:rgba(0,255,136,.16);
+    --vermelho:#f87171;
+    --vermelho-claro:rgba(239,68,68,.14);
+    --ambar:#fbbf24;
+    --ambar-claro:rgba(245,158,11,.14);
+    --fundo:#050706;
+    --card:#101512;
+    --borda:#202823;
+    --texto:#e8efe9;
+    --cinza:#8f9c93;
+    --raio:16px;
+    --sombra:0 1px 2px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.35);
+    --sombra-alta:0 10px 30px rgba(0,0,0,.5);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;color-scheme:dark}
+  body{
+    margin:0;padding:18px 16px 40px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(900px 480px at 50% -10%,rgba(0,255,136,.10) 0%,rgba(0,255,136,0) 65%),var(--fundo);
+    color:var(--texto);font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1020px;margin:0 auto}
+
+  .topo{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+  .logo{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#00ff88,#00874a);box-shadow:0 0 22px rgba(0,255,136,.45);
+    font-size:22px;line-height:1}
+  h1{font-size:1.26rem;margin:0;font-weight:750;letter-spacing:-.015em;color:#f2f7f3}
+  .sub{color:var(--cinza);font-size:.78rem;margin:2px 0 0}
+
+  .abas{display:flex;gap:4px;background:#0c110e;padding:4px;border-radius:14px;margin:0 0 12px;
+    border:1px solid var(--borda)}
+  .aba{flex:1;background:none;border:0;border-radius:10px;padding:9px 12px;font-family:inherit;
+    font-size:.88rem;font-weight:600;color:var(--cinza);cursor:pointer;transition:.15s}
+  .aba:hover{color:var(--texto);background:rgba(255,255,255,.04)}
+  .aba.ativa{background:#07231a;color:#00ff88;box-shadow:0 0 0 1px rgba(0,255,136,.35),0 0 16px rgba(0,255,136,.22)}
+  .painel{display:none}
+  .painel.ativo{display:block}
+
+  .backup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px;
+    background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.22);border-radius:14px;padding:10px 12px}
+  .backup .aviso{font-size:.73rem;color:#a8b8ad;line-height:1.45;flex:1;min-width:200px}
+  .backup button{padding:8px 12px;font-size:.8rem}
+
+  .modo{display:flex;align-items:center;gap:10px;margin:0 0 16px;background:var(--card);
+    border:1px solid var(--borda);border-radius:14px;padding:9px 12px;flex-wrap:wrap;box-shadow:var(--sombra)}
+  .modo label{display:flex;align-items:center;gap:8px;margin:0;font-size:.84rem;color:var(--texto);
+    cursor:pointer;font-weight:600}
+  .modo input[type=checkbox]{width:18px;height:18px;accent-color:var(--verde);margin:0;padding:0}
+  .modo .dica{font-size:.72rem;color:var(--cinza);flex:1;min-width:180px}
+  body.modo-simples .completo{display:none!important}
+  body:not(.modo-simples) .so-simples{display:none!important}
+
+  .config{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:10px 12px;
+    margin:0 0 16px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;box-shadow:var(--sombra)}
+  .config .campo{flex:1;min-width:150px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:9px 11px;
+    box-shadow:var(--sombra);position:relative;overflow:hidden}
+  .card .rot{font-size:.57rem;text-transform:uppercase;letter-spacing:.07em;color:var(--cinza);
+    font-weight:700;line-height:1.2}
+  .card .val{font-size:1.06rem;font-weight:800;margin-top:2px;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;color:#f4f9f5}
+  .card .obs{font-size:.61rem;color:var(--cinza);margin-top:1px;line-height:1.22}
+  .destaque{grid-column:span 2}
+  .destaque::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+    background:linear-gradient(180deg,#00ff88,#00a85a)}
+  @media(max-width:560px){
+    .destaque{grid-column:span 2}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .card .val{font-size:.98rem}
+  }
+
+  .pos{color:#3dffa0} .neg{color:#f87171} .warn{color:#fbbf24}
+
+  form{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:13px;
+    margin:0 0 18px;box-shadow:var(--sombra)}
+  fieldset{border:0;padding:0;margin:0 0 11px}
+  fieldset:last-of-type{margin-bottom:0}
+  legend{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);
+    margin-bottom:8px;font-weight:700;padding:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  label{display:block;font-size:.74rem;color:#a8b3ab;margin-bottom:5px;font-weight:600}
+  input,select{width:100%;padding:11px 12px;border:1px solid #26302a;border-radius:12px;
+    font-size:1rem;font-family:inherit;background:#0b100d;color:var(--texto);transition:.15s}
+  input:hover,select:hover{border-color:#33403a}
+  input:focus,select:focus{outline:none;border-color:var(--verde);background:#0e1511;
+    box-shadow:0 0 0 4px rgba(0,255,136,.16)}
+  input[readonly]{background:#0d1a12;color:#3dffa0;font-weight:700}
+  input::placeholder{color:#54605a}
+
+  button{font-family:inherit;padding:12px 18px;border:0;border-radius:12px;font-size:.92rem;
+    font-weight:700;cursor:pointer;transition:.15s}
+  button:active{transform:translateY(1px)}
+  button[type=submit],#btnCopia,.acoes button:not(.sec){
+    background:linear-gradient(150deg,#00ff88,#00a85a);color:#03170b;
+    box-shadow:0 0 18px rgba(0,255,136,.32),0 3px 12px rgba(0,0,0,.4)}
+  button[type=submit]:hover,#btnCopia:hover,
+  .acoes button:not(.sec):hover{filter:brightness(1.08)}
+  button.sec{background:#1a221d;color:#cdd8d0;border:1px solid var(--borda);box-shadow:none}
+  button.sec:hover{background:#222c26}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+  .alerta{border-radius:12px;padding:12px 14px;font-size:.84rem;margin:0 0 14px;display:none;line-height:1.5;
+    border-left-width:4px;border-left-style:solid}
+  .alerta.on{display:block}
+  .alerta.r{background:var(--vermelho-claro);color:#fca5a5;border-left-color:#ef4444}
+  .alerta.a{background:var(--ambar-claro);color:#fcd34d;border-left-color:#f59e0b}
+  .alerta.i{background:rgba(148,163,184,.10);color:#c3cec7;border-left-color:#5f6f65}
+
+  .rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--borda);
+    border-radius:var(--raio);box-shadow:var(--sombra)}
+  table{width:100%;border-collapse:collapse;font-size:.84rem}
+  th,td{padding:12px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{background:#151d18;font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza);
+    font-weight:700;border-bottom:1px solid var(--borda)}
+  th:first-child,td:first-child{text-align:left}
+  td{border-bottom:1px solid #1a221d}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:nth-child(even){background:#0d1210}
+  tbody tr:hover{background:#16201a}
+  .del{background:none;color:#4b564f;padding:4px 8px;font-size:1.05rem;border-radius:8px;box-shadow:none}
+  .del:hover{background:rgba(239,68,68,.16);color:#f87171}
+  .vazio{text-align:center;color:var(--cinza);padding:32px 12px;font-size:.88rem}
+
+  .tag{display:inline-block;padding:4px 9px;border-radius:20px;font-size:.66rem;font-weight:700;
+    letter-spacing:.02em}
+  .tag.ok{background:rgba(0,255,136,.16);color:#5cffab}
+  .tag.ruim{background:rgba(239,68,68,.16);color:#fca5a5}
+  .tag.vazio2{background:rgba(255,255,255,.06);color:#9aa89e}
+
+  footer{margin:18px 0 40px;color:var(--cinza);font-size:.72rem;line-height:1.7;
+    background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px 16px}
+  footer strong{color:#cdd8d0}
+
+  @media(max-width:560px){
+    body{padding:14px 12px 32px}
+    .topo{margin-bottom:14px}
+    h1{font-size:1.12rem}
+    .grid{grid-template-columns:1fr}
+    form{padding:14px}
+    th,td{padding:10px 8px}
+  }
+</style>
+<script id="dados-embutidos">window.DADOS_EMBUTIDOS={"app":"controle-hortifruti","geradoEm":"2026-12-02T09:23:45.840Z","lancamentos":[],"fixo":"2570","produtos":[{"id":"1796201362056-l82al","nome":"Tomate Italiano","qtd":18,"unidade":"kg","valor":190,"precoAtual":14.99,"perda":null,"data":"2026-12-02"},{"id":"1796201386795-iyl78","nome":"Alface Crespa","qtd":12,"unidade":"un","valor":25,"precoAtual":4,"perda":null,"data":"2026-12-02"},{"id":"1796201409664-72xmx","nome":"Manga Palmer","qtd":56,"unidade":"un","valor":70,"precoAtual":2.5,"perda":null,"data":"2026-12-02"},{"id":"1796201449157-txt9q","nome":"Pêssego","qtd":12,"unidade":"kg","valor":80,"precoAtual":11,"perda":null,"data":"2026-12-02"},{"id":"1796201465148-iq64n","nome":"Ameixa","qtd":5,"unidade":"kg","valor":45,"precoAtual":14.9,"perda":null,"data":"2026-12-02"},{"id":"1796201501985-cfdp5","nome":"Laranja Pera","qtd":40,"unidade":"kg","valor":86,"precoAtual":10,"perda":null,"data":"2026-12-02"},{"id":"1796201557591-n0sjh","nome":"Alface Escarola","qtd":3,"unidade":"un","valor":6,"precoAtual":3.3,"perda":null,"data":"2026-12-02"},{"id":"1796201585481-cfe7p","nome":"Feijão Verde","qtd":20,"unidade":"kg","valor":120,"precoAtual":9.9,"perda":null,"data":"2026-12-02"},{"id":"1796201810153-sexwx","nome":"Batata Doce Rosa","qtd":9,"unidade":"kg","valor":35,"precoAtual":6.5,"perda":null,"data":"2026-12-02"},{"id":"1796201822465-64xfe","nome":"Mandioca","qtd":22,"unidade":"kg","valor":70,"precoAtual":5.3,"perda":null,"data":"2026-12-02"},{"id":"1796201880643-q929o","nome":"Abacaxi","qtd":10,"unidade":"un","valor":60,"precoAtual":9.9,"perda":null,"data":"2026-12-02"},{"id":"1796201926633-8yi8r","nome":"Abóbora Cabotian","qtd":20,"unidade":"kg","valor":70,"precoAtual":5.8,"perda":null,"data":"2026-12-02"},{"id":"1796202006990-snhqb","nome":"Cenoura","qtd":10,"unidade":"kg","valor":40,"precoAtual":6.6,"perda":null,"data":"2026-12-02"},{"id":"1796202068688-uj0q1","nome":"Banana Prata","qtd":9.5,"unidade":"dúzia","valor":58,"precoAtual":10,"perda":null,"data":"2026-12-02"}],"config":null};</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="topo">
+    <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg></div>
+    <div>
+      <h1>Controle Hortifrúti</h1>
+      <p class="sub">Caixa, margem e preço de venda</p>
+    </div>
+  </header>
+
+  <div class="backup">
+    <button type="button" class="sec" id="btnBackup">Salvar backup</button>
+    <button type="button" class="sec" id="btnRestaurar">Restaurar backup</button>
+    <button type="button" id="btnCopia">Salvar cópia com meus dados</button>
+    <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+    <span class="aviso">Seus dados ficam salvos neste navegador, não dentro do arquivo. Use <strong>Salvar cópia com meus dados</strong> para gerar um arquivo que já vem com tudo dentro.</span>
+  </div>
+
+  <div class="abas">
+    <button class="aba ativa" data-aba="lanc">Lançamentos do dia</button>
+    <button class="aba" data-aba="prod">Produtos e Preços</button>
+  </div>
+
+  <!-- ================= ABA 1: LANÇAMENTOS ================= -->
+  <div class="painel ativo" id="aba-lanc">
+    <div class="modo">
+      <label><input type="checkbox" id="chkCompleto"> Mostrar modo completo</label>
+      <span class="dica">No modo simples você lança só 4 números por dia: vendi, comprei, perdi e tirei. O resto fica escondido.</span>
+    </div>
+    <div class="config">
+      <div class="campo">
+        <label>Custo fixo do mês (aluguel + ajudante + contas)</label>
+        <input type="number" step="0.01" min="0" id="fixo" placeholder="0,00">
+      </div>
+      <div style="font-size:.75rem;color:var(--cinza);max-width:340px">
+        É o que sai todo mês mesmo sem vender nada. Com isso a planilha projeta o resultado real do mês.
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="rot">Faturamento</div><div class="val" id="kFat">R$ 0,00</div><div class="obs" id="kDias">0 dia lançado</div></div>
+      <div class="card"><div class="rot">Compras</div><div class="val" id="kComp">R$ 0,00</div><div class="obs">mercadoria paga</div></div>
+      <div class="card"><div class="rot">Margem bruta</div><div class="val" id="kMarg">—</div><div class="obs" id="kMargObs">precisa de 7 dias</div></div>
+      <div class="card"><div class="rot">Perda</div><div class="val" id="kPerda">R$ 0,00</div><div class="obs" id="kPerdaObs">sobre as compras</div></div>
+      <div class="card"><div class="rot">Fiado na rua</div><div class="val" id="kFiado">R$ 0,00</div><div class="obs">a receber</div></div>
+      <div class="card"><div class="rot">Projeção do mês</div><div class="val" id="kProj">R$ 0,00</div><div class="obs">no ritmo atual</div></div>
+      <div class="card destaque"><div class="rot">Resultado do mês (projetado, já com custo fixo)</div><div class="val" id="kResult">R$ 0,00</div><div class="obs" id="kResultObs">—</div></div>
+    </div>
+
+    <div class="alerta i" id="alPoucos"></div>
+    <div class="alerta r" id="alPerda"></div>
+    <div class="alerta a" id="alMarg"></div>
+
+    <form id="form">
+      <fieldset>
+        <legend>Entradas do dia</legend>
+        <div class="grid">
+          <div><label>Data</label><input type="date" id="data" required></div>
+          <div class="so-simples"><label>Vendi hoje (total)</label><input type="number" step="0.01" min="0" id="totalSimples" placeholder="0,00"></div>
+          <div class="completo"><label>Dinheiro</label><input type="number" step="0.01" min="0" id="dinheiro" placeholder="0,00"></div>
+          <div class="completo"><label>Cartão</label><input type="number" step="0.01" min="0" id="cartao" placeholder="0,00"></div>
+          <div class="completo"><label>Pix</label><input type="number" step="0.01" min="0" id="pix" placeholder="0,00"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Saídas do dia</legend>
+        <div class="grid">
+          <div><label>Compras avulsas (sem detalhar)</label><input type="number" step="0.01" min="0" id="comprasAvulsas" placeholder="0,00"></div>
+          <div><label>Produtos cadastrados neste dia</label><input type="text" id="compraProdutos" readonly style="background:#0d1a12;color:#3dffa0;font-weight:600"></div>
+          <div><label>Perda em R$ (lixo)</label><input type="number" step="0.01" min="0" id="perda" placeholder="0,00"></div>
+          <div class="completo"><label>Outras despesas</label><input type="number" step="0.01" min="0" id="despesas" placeholder="0,00"></div>
+          <div><label>Retirada (seu dinheiro)</label><input type="number" step="0.01" min="0" id="retirada" placeholder="0,00"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="completo">
+        <legend>Fiado</legend>
+        <div class="grid">
+          <div><label>Fiado novo (saiu hoje)</label><input type="number" step="0.01" min="0" id="fiadoNovo" placeholder="0,00"></div>
+          <div><label>Fiado recebido (pagou hoje)</label><input type="number" step="0.01" min="0" id="fiadoPago" placeholder="0,00"></div>
+        </div>
+      </fieldset>
+
+      <div class="acoes">
+        <button type="submit">Salvar dia</button>
+        <button type="button" class="sec" id="btnCsv">Baixar CSV</button>
+        <button type="button" class="sec" id="btnLimpar">Apagar tudo</button>
+      </div>
+    </form>
+
+    <div class="rolagem">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th><th>Faturamento</th><th>Compras</th><th>Perda</th>
+            <th>Despesas</th><th>Retirada</th><th>Margem</th><th>Caixa do dia</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="corpo"></tbody>
+      </table>
+    </div>
+
+    <footer>
+      <strong>Como ler:</strong> <em>Caixa do dia</em> = faturamento − compras − despesas − retirada. Não é lucro: não desconta o custo fixo.
+      <br><strong>Compras</strong> = compras avulsas + tudo que você cadastrou na aba <em>Produtos</em> com a data desse dia. Você não digita duas vezes.
+      <br><strong>Margem bruta</strong> = (faturamento − compras) ÷ faturamento. Abaixo de 30% é alerta, e só é confiável com 7 dias ou mais.
+      <br><strong>Perda</strong> acima de 8% das compras está comendo o lucro.
+    </footer>
+  </div>
+
+  <!-- ================= ABA 2: PRODUTOS ================= -->
+  <div class="painel" id="aba-prod">
+    <div class="config">
+      <div class="campo">
+        <label>Perda média esperada (%)</label>
+        <input type="number" step="0.1" min="0" max="60" id="cfgPerda" placeholder="10">
+      </div>
+      <div class="campo">
+        <label>Taxa de cartão/Pix (%)</label>
+        <input type="number" step="0.1" min="0" max="20" id="cfgTaxa" placeholder="2,5">
+      </div>
+      <div class="campo">
+        <label>Margem que você quer (%)</label>
+        <input type="number" step="0.1" min="0" max="70" id="cfgMargem" placeholder="30">
+      </div>
+      <div style="font-size:.75rem;color:var(--cinza);max-width:260px">
+        Esses três números entram no cálculo do preço sugerido de todos os produtos.
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="rot">Produtos cadastrados</div><div class="val" id="pItens">0</div><div class="obs">com preço calculado</div></div>
+      <div class="card"><div class="rot">Investido em mercadoria</div><div class="val" id="pInvest">R$ 0,00</div><div class="obs">soma das compras lançadas</div></div>
+      <div class="card"><div class="rot">Abaixo do preço</div><div class="val" id="pAbaixo">0</div><div class="obs">vendendo sem margem</div></div>
+      <div class="card destaque"><div class="rot">Margem média real</div><div class="val" id="pMargem">—</div><div class="obs">dos produtos com preço informado</div></div>
+    </div>
+
+    <div class="alerta a" id="alAbaixo"></div>
+
+    <form id="formProd">
+      <fieldset>
+        <legend>Novo produto comprado</legend>
+        <div class="grid">
+          <div><label>Produto</label><input type="text" id="pNome" placeholder="Ex: Tomate italiano" required></div>
+          <div><label>Quantidade comprada</label><input type="number" step="0.001" min="0" id="pQtd" placeholder="Ex: 10" required></div>
+          <div><label>Unidade</label>
+            <select id="pUnid">
+              <option value="kg">kg</option>
+              <option value="un">unidade</option>
+              <option value="caixa">caixa</option>
+              <option value="maço">maço</option>
+              <option value="dúzia">dúzia</option>
+              <option value="saco">saco</option>
+            </select>
+          </div>
+          <div><label>Valor total pago (R$)</label><input type="number" step="0.01" min="0" id="pValor" placeholder="Ex: 45,00" required></div>
+          <div><label>Data da compra</label><input type="date" id="pData" required></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Opcional — para comparar com o preço que você já vende</legend>
+        <div class="grid">
+          <div><label>Preço de venda atual (por unidade)</label><input type="number" step="0.01" min="0" id="pPrecoAtual" placeholder="deixe vazio se não vende"></div>
+          <div><label>Perda deste produto (%)</label><input type="number" step="0.1" min="0" max="60" id="pPerda" placeholder="usa a perda média"></div>
+        </div>
+      </fieldset>
+
+      <div class="acoes">
+        <button type="submit">Adicionar produto</button>
+        <button type="button" class="sec" id="btnCsvProd">Baixar CSV</button>
+        <button type="button" class="sec" id="btnLimparProd">Apagar produtos</button>
+      </div>
+    </form>
+
+    <div class="rolagem">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th><th>Compra</th><th>Custo real / un</th><th>Perda</th>
+            <th>Preço sugerido</th><th>Markup</th><th>Preço atual</th><th>Margem atual</th><th>Situação</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="corpoProd"></tbody>
+      </table>
+    </div>
+
+    <footer>
+      <strong>Como o preço é calculado:</strong>
+      <br>1) <em>Custo por unidade</em> = valor total pago ÷ quantidade comprada.
+      <br>2) <em>Custo real</em> = custo ÷ (1 − perda). Se 10% se perde, cada unidade vendida precisa pagar 1/0,9 do custo.
+      <br>3) <em>Preço sugerido</em> = custo real ÷ (1 − taxa de cartão − margem desejada).
+      <br>4) <em>Margem atual</em> = (preço atual × (1 − taxa) − custo real) ÷ preço atual. Abaixo da meta = você está vendendo barato.
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  var CHAVE = 'hortifruti-controle-v1';
+  var CHAVE_FIXO = 'hortifruti-fixo-v1';
+  var CHAVE_PROD = 'hortifruti-produtos-v1';
+  var CHAVE_CFG = 'hortifruti-precos-config-v1';
+  var brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  /* ---- semente: dados embutidos no arquivo por uma "cópia com dados" ---- */
+  (function semear() {
+    var emb = window.DADOS_EMBUTIDOS;
+    if (!emb) return;
+    try {
+      if (!localStorage.getItem(CHAVE) && emb.lancamentos && emb.lancamentos.length) {
+        localStorage.setItem(CHAVE, JSON.stringify(emb.lancamentos));
+      }
+      if (!localStorage.getItem(CHAVE_PROD) && emb.produtos && emb.produtos.length) {
+        localStorage.setItem(CHAVE_PROD, JSON.stringify(emb.produtos));
+      }
+      if (!localStorage.getItem(CHAVE_FIXO) && emb.fixo) {
+        localStorage.setItem(CHAVE_FIXO, String(emb.fixo));
+      }
+      if (!localStorage.getItem(CHAVE_CFG) && emb.config) {
+        localStorage.setItem(CHAVE_CFG, typeof emb.config === 'string' ? emb.config : JSON.stringify(emb.config));
+      }
+    } catch (e) {}
+  })();
+
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+  function moeda(v) { return brl.format(v || 0); }
+  function pct(v) { return (v * 100).toFixed(1).replace('.', ',') + '%'; }
+  function ler(chave) { try { return JSON.parse(localStorage.getItem(chave)) || []; } catch (e) { return []; } }
+  function gravar(chave, v) { localStorage.setItem(chave, JSON.stringify(v)); }
+
+  function hoje() {
+    var d = new Date(), off = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - off).toISOString().slice(0, 10);
+  }
+
+  /* ---------------- LIGAÇÃO ENTRE AS ABAS ---------------- */
+  function comprasDoDia(data) {
+    return ler(CHAVE_PROD).filter(function (p) { return p.data === data; })
+      .reduce(function (s, p) { return s + (p.valor || 0); }, 0);
+  }
+  function comprasDoLancamento(l) {
+    if (l.comprasAvulsas == null) return l.compras || 0;
+    return (l.comprasAvulsas || 0) + comprasDoDia(l.data);
+  }
+  function fatDoLancamento(l) {
+    if (l.totalSimples != null && l.totalSimples !== '') return l.totalSimples;
+    return (l.dinheiro || 0) + (l.cartao || 0) + (l.pix || 0);
+  }
+  function atualizarCompraProdutos() {
+    var elData = document.getElementById('data');
+    var el = document.getElementById('compraProdutos');
+    if (!elData || !el) return;
+    var v = comprasDoDia(elData.value || hoje());
+    el.value = v > 0 ? moeda(v) : 'nenhuma';
+    el.title = v > 0
+      ? 'Soma dos produtos cadastrados na aba Produtos com a data ' + (elData.value || hoje())
+      : 'Cadastre compras na aba Produtos para elas entrarem aqui automaticamente';
+  }
+
+  /* ---------------- ABAS ---------------- */
+  document.querySelectorAll('.aba').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.aba').forEach(function (x) { x.classList.remove('ativa'); });
+      document.querySelectorAll('.painel').forEach(function (x) { x.classList.remove('ativo'); });
+      b.classList.add('ativa');
+      document.getElementById('aba-' + b.getAttribute('data-aba')).classList.add('ativo');
+    });
+  });
+
+  /* ---------------- MODO SIMPLES / COMPLETO ---------------- */
+  var CHAVE_MODO = 'hortifruti-modo-v1';
+  function aplicarModo() {
+    var completo = localStorage.getItem(CHAVE_MODO) === 'completo';
+    document.body.classList.toggle('modo-simples', !completo);
+    var chk = document.getElementById('chkCompleto');
+    if (chk) chk.checked = completo;
+  }
+  document.getElementById('chkCompleto').addEventListener('change', function () {
+    localStorage.setItem(CHAVE_MODO, this.checked ? 'completo' : 'simples');
+    aplicarModo();
+  });
+
+  /* ---------------- LANÇAMENTOS ---------------- */
+  function render() {
+    var lista = ler(CHAVE).sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+    var corpo = document.getElementById('corpo');
+    corpo.innerHTML = '';
+    if (!lista.length) {
+      corpo.innerHTML = '<tr><td colspan="9" class="vazio">Nenhum dia lançado ainda. Comece hoje.</td></tr>';
+    }
+
+    var tFat = 0, tComp = 0, tPerda = 0, tDesp = 0, tRet = 0, tFiado = 0, diasSet = {};
+
+    lista.forEach(function (l) {
+      var fat = fatDoLancamento(l);
+      var comp = comprasDoLancamento(l);
+      var margem = fat > 0 ? (fat - comp) / fat : null;
+      var caixa = fat - comp - l.despesas - l.retirada;
+      tFat += fat; tComp += comp; tPerda += l.perda;
+      tDesp += l.despesas; tRet += l.retirada;
+      tFiado += l.fiadoNovo - l.fiadoPago;
+      diasSet[l.data] = true;
+
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + l.data.split('-').reverse().join('/') + '</td>' +
+        '<td>' + moeda(fat) + '</td>' +
+        '<td>' + moeda(comp) + '</td>' +
+        '<td>' + moeda(l.perda) + '</td>' +
+        '<td>' + moeda(l.despesas) + '</td>' +
+        '<td>' + moeda(l.retirada) + '</td>' +
+        '<td>' + (margem === null ? '—' : pct(margem)) + '</td>' +
+        '<td class="' + (caixa < 0 ? 'neg' : 'pos') + '">' + moeda(caixa) + '</td>' +
+        '<td><button class="del" data-id="' + l.id + '" title="Excluir">×</button></td>';
+      corpo.appendChild(tr);
+    });
+
+    var dias = Object.keys(diasSet).length;
+    document.getElementById('kFat').textContent = moeda(tFat);
+    document.getElementById('kDias').textContent = dias + (dias === 1 ? ' dia lançado' : ' dias lançados');
+    document.getElementById('kComp').textContent = moeda(tComp);
+    document.getElementById('kPerda').textContent = moeda(tPerda);
+    document.getElementById('kFiado').textContent = moeda(tFiado);
+
+    var margemGeral = tFat > 0 ? (tFat - tComp) / tFat : null;
+    var elMarg = document.getElementById('kMarg'), elMargObs = document.getElementById('kMargObs');
+    if (margemGeral === null) {
+      elMarg.textContent = '—'; elMarg.className = 'val'; elMargObs.textContent = 'precisa de 7 dias';
+    } else if (dias < 7) {
+      elMarg.textContent = pct(margemGeral); elMarg.className = 'val';
+      elMargObs.textContent = 'ainda não confiável (' + dias + ' de 7 dias)';
+    } else {
+      elMarg.textContent = pct(margemGeral);
+      elMarg.className = 'val ' + (margemGeral < 0.30 ? 'neg' : 'pos');
+      elMargObs.textContent = 'meta: 30% ou mais';
+    }
+
+    var pctPerda = tComp > 0 ? tPerda / tComp : 0;
+    document.getElementById('kPerdaObs').textContent = tComp > 0 ? pct(pctPerda) + ' das compras' : 'sobre as compras';
+
+    var fixo = parseFloat(localStorage.getItem(CHAVE_FIXO)) || 0;
+    var projFat = dias > 0 ? (tFat / dias) * 30 : 0;
+    var projComp = dias > 0 ? (tComp / dias) * 30 : 0;
+    var projDesp = dias > 0 ? (tDesp / dias) * 30 : 0;
+    var resultado = projFat - projComp - projDesp - fixo;
+
+    document.getElementById('kProj').textContent = moeda(projFat);
+    var elRes = document.getElementById('kResult');
+    elRes.textContent = moeda(resultado);
+    elRes.className = 'val ' + (resultado < 0 ? 'neg' : 'pos');
+    document.getElementById('kResultObs').textContent = fixo > 0
+      ? 'já desconta ' + moeda(fixo) + ' de custo fixo'
+      : 'informe o custo fixo acima';
+
+    var alPoucos = document.getElementById('alPoucos');
+    if (dias > 0 && dias < 7) {
+      alPoucos.classList.add('on');
+      alPoucos.textContent = 'Com ' + dias + ' dia(s) a margem ainda engana: você pode ter comprado num dia e vendido no outro. Continue lançando até 7 dias.';
+    } else { alPoucos.classList.remove('on'); }
+
+    var alPerda = document.getElementById('alPerda');
+    if (tComp > 0 && pctPerda > 0.08) {
+      alPerda.classList.add('on');
+      alPerda.textContent = 'Atenção: perda em ' + pct(pctPerda) + ' das compras. Acima de 8% está comendo o lucro.';
+    } else { alPerda.classList.remove('on'); }
+
+    var alMarg = document.getElementById('alMarg');
+    if (dias >= 7 && margemGeral !== null && margemGeral < 0.30) {
+      alMarg.classList.add('on');
+      alMarg.textContent = 'Margem bruta em ' + pct(margemGeral) + '. Precisa chegar a 30%: revise preço na aba Produtos e o mix.';
+    } else { alMarg.classList.remove('on'); }
+  }
+
+  document.getElementById('fixo').value = localStorage.getItem(CHAVE_FIXO) || '';
+  document.getElementById('fixo').addEventListener('input', function () {
+    var v = parseFloat(this.value);
+    if (isNaN(v) || v <= 0) localStorage.removeItem(CHAVE_FIXO);
+    else localStorage.setItem(CHAVE_FIXO, String(v));
+    render();
+  });
+
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var lista = ler(CHAVE);
+    lista.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      data: document.getElementById('data').value || hoje(),
+      dinheiro: num('dinheiro'), cartao: num('cartao'), pix: num('pix'),
+      totalSimples: document.getElementById('totalSimples').value === '' ? null : num('totalSimples'),
+      comprasAvulsas: num('comprasAvulsas'), perda: num('perda'),
+      despesas: num('despesas'), retirada: num('retirada'),
+      fiadoNovo: num('fiadoNovo'), fiadoPago: num('fiadoPago')
+    });
+    gravar(CHAVE, lista);
+    ['dinheiro','cartao','pix','totalSimples','comprasAvulsas','perda','despesas','retirada','fiadoNovo','fiadoPago']
+      .forEach(function (id) { document.getElementById(id).value = ''; });
+    render();
+    atualizarCompraProdutos();
+  });
+
+  document.getElementById('data').addEventListener('change', atualizarCompraProdutos);
+
+  document.getElementById('corpo').addEventListener('click', function (e) {
+    var b = e.target.closest('.del');
+    if (!b) return;
+    if (!confirm('Excluir este dia?')) return;
+    var id = b.getAttribute('data-id');
+    gravar(CHAVE, ler(CHAVE).filter(function (l) { return l.id !== id; }));
+    render();
+  });
+
+  document.getElementById('btnCsv').addEventListener('click', function () {
+    var lista = ler(CHAVE).sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+    if (!lista.length) { alert('Nada para exportar ainda.'); return; }
+    var linhas = [['Data','Dinheiro','Cartao','Pix','Faturamento','Compras','Perda','Despesas','Retirada','Fiado novo','Fiado pago','Margem %','Caixa do dia']];
+    lista.forEach(function (l) {
+      var fat = fatDoLancamento(l);
+      var comp = comprasDoLancamento(l);
+      linhas.push([l.data, l.dinheiro, l.cartao, l.pix, fat, comp, l.perda,
+        l.despesas, l.retirada, l.fiadoNovo, l.fiadoPago,
+        fat > 0 ? ((fat - comp) / fat * 100).toFixed(1) : '',
+        fat - comp - l.despesas - l.retirada]);
+    });
+    baixarCsv(linhas, 'controle-hortifruti.csv');
+  });
+
+  document.getElementById('btnLimpar').addEventListener('click', function () {
+    if (!confirm('Apagar TODOS os lançamentos? Isso não volta.')) return;
+    localStorage.removeItem(CHAVE);
+    render();
+  });
+
+  function baixarCsv(linhas, nome) {
+    var csv = linhas.map(function (r) {
+      return r.map(function (c) {
+        var s = String(c).replace(/"/g, '""');
+        return /[",;\n]/.test(s) ? '"' + s + '"' : s;
+      }).join(';');
+    }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /* ---------------- PRODUTOS ---------------- */
+  var CFG_PADRAO = { perda: 10, taxa: 2.5, margem: 30 };
+
+  function cfg() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem(CHAVE_CFG)) || {}; } catch (e) { c = {}; }
+    return {
+      perda: c.perda != null ? c.perda : CFG_PADRAO.perda,
+      taxa: c.taxa != null ? c.taxa : CFG_PADRAO.taxa,
+      margem: c.margem != null ? c.margem : CFG_PADRAO.margem
+    };
+  }
+  function gravarCfg(c) { localStorage.setItem(CHAVE_CFG, JSON.stringify(c)); }
+
+  function calcular(p, c) {
+    var custoUnit = p.qtd > 0 ? p.valor / p.qtd : 0;
+    var perdaP = (p.perda != null ? p.perda : c.perda) / 100;
+    if (perdaP >= 0.95) perdaP = 0.95;
+    var taxa = c.taxa / 100;
+    var margem = c.margem / 100;
+
+    var custoReal = custoUnit / (1 - perdaP);
+    var divisor = 1 - taxa - margem;
+    var precoSug = divisor > 0.05 ? custoReal / divisor : null;
+    var markup = custoUnit > 0 ? (precoSug || 0) / custoUnit : null;
+    var margemAtual = null;
+    if (p.precoAtual && p.precoAtual > 0) {
+      margemAtual = (p.precoAtual * (1 - taxa) - custoReal) / p.precoAtual;
+    }
+    return {
+      custoUnit: custoUnit, custoReal: custoReal, precoSug: precoSug,
+      markup: markup, margemAtual: margemAtual, perdaP: perdaP * 100
+    };
+  }
+
+  function agruparProdutos(lista) {
+    var mapa = {};
+    lista.forEach(function (p) {
+      var chave = (p.nome || '').trim().toLowerCase();
+      var g = mapa[chave];
+      if (!g) {
+        g = mapa[chave] = {
+          chave: chave, nome: p.nome, unidade: p.unidade,
+          qtd: 0, valor: 0, compras: 0, ids: [],
+          precoAtual: null, perda: null, dataUlt: ''
+        };
+      }
+      g.qtd += p.qtd;
+      g.valor += p.valor;
+      g.compras++;
+      g.ids.push(p.id);
+      var d = p.data || '';
+      if (!g.dataUlt || d >= g.dataUlt) {
+        g.dataUlt = d || g.dataUlt;
+        g.unidade = p.unidade || g.unidade;
+        if (p.precoAtual != null) g.precoAtual = p.precoAtual;
+        if (p.perda != null) g.perda = p.perda;
+      }
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; })
+      .sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  }
+
+  function renderProd() {
+    var grupos = agruparProdutos(ler(CHAVE_PROD));
+    var c = cfg();
+    var corpo = document.getElementById('corpoProd');
+    corpo.innerHTML = '';
+
+    if (!grupos.length) {
+      corpo.innerHTML = '<tr><td colspan="10" class="vazio">Nenhum produto cadastrado. Adicione a primeira compra acima.</td></tr>';
+    }
+
+    var investido = 0, abaixo = 0, somaMargem = 0, qtdMargem = 0;
+
+    grupos.forEach(function (g) {
+      var r = calcular(g, c);
+      investido += g.valor;
+
+      var situacao = '<span class="tag vazio2">sem preço</span>';
+      if (r.margemAtual !== null) {
+        if (r.margemAtual < c.margem / 100 - 0.02) {
+          situacao = '<span class="tag ruim">abaixo</span>';
+          abaixo++;
+        } else {
+          situacao = '<span class="tag ok">ok</span>';
+        }
+        somaMargem += r.margemAtual; qtdMargem++;
+      }
+
+      var resumo = g.compras + 'x · ' + g.qtd.toLocaleString('pt-BR') + ' ' + g.unidade + ' · ' + moeda(g.valor);
+
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + g.nome + '</td>' +
+        '<td>' + resumo + '</td>' +
+        '<td>' + moeda(r.custoUnit) + '/' + g.unidade + '</td>' +
+        '<td>' + r.perdaP.toFixed(0) + '%</td>' +
+        '<td class="pos"><strong>' + (r.precoSug === null ? '—' : moeda(r.precoSug) + '/' + g.unidade) + '</strong></td>' +
+        '<td>' + (r.markup === null ? '—' : r.markup.toFixed(2) + 'x') + '</td>' +
+        '<td>' + (g.precoAtual ? moeda(g.precoAtual) : '—') + '</td>' +
+        '<td>' + (r.margemAtual === null ? '—' : pct(r.margemAtual)) + '</td>' +
+        '<td>' + situacao + '</td>' +
+        '<td><button class="del" data-ids="' + g.ids.join(',') + '" title="Excluir todas as compras deste produto">×</button></td>';
+      corpo.appendChild(tr);
+    });
+
+    document.getElementById('pItens').textContent = grupos.length;
+    document.getElementById('pInvest').textContent = moeda(investido);
+    document.getElementById('pAbaixo').textContent = abaixo;
+
+    var elM = document.getElementById('pMargem');
+    if (qtdMargem) {
+      var media = somaMargem / qtdMargem;
+      elM.textContent = pct(media);
+      elM.className = 'val ' + (media < c.margem / 100 ? 'neg' : 'pos');
+    } else {
+      elM.textContent = '—'; elM.className = 'val';
+    }
+
+    var al = document.getElementById('alAbaixo');
+    if (abaixo > 0) {
+      al.classList.add('on');
+      al.textContent = abaixo + (abaixo === 1 ? ' produto está vendendo' : ' produtos estão vendendo') +
+        ' abaixo do preço mínimo com a margem de ' + c.margem + '%. Ajuste o preço ou o produto está te dando prejuízo.';
+    } else { al.classList.remove('on'); }
+  }
+
+  var cfgAtual = cfg();
+  document.getElementById('cfgPerda').value = cfgAtual.perda;
+  document.getElementById('cfgTaxa').value = cfgAtual.taxa;
+  document.getElementById('cfgMargem').value = cfgAtual.margem;
+
+  ['cfgPerda','cfgTaxa','cfgMargem'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      gravarCfg({
+        perda: num('cfgPerda') || 0,
+        taxa: num('cfgTaxa') || 0,
+        margem: num('cfgMargem') || 0
+      });
+      renderProd();
+    });
+  });
+
+  document.getElementById('formProd').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = document.getElementById('pNome').value.trim();
+    var qtd = num('pQtd');
+    var valor = num('pValor');
+    if (!nome || qtd <= 0 || valor <= 0) { alert('Preencha nome, quantidade e valor pago.'); return; }
+    var perdaTxt = document.getElementById('pPerda').value.trim();
+    var precoTxt = document.getElementById('pPrecoAtual').value.trim();
+
+    var lista = ler(CHAVE_PROD);
+    lista.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      nome: nome,
+      qtd: qtd,
+      unidade: document.getElementById('pUnid').value,
+      valor: valor,
+      data: document.getElementById('pData').value || hoje(),
+      precoAtual: precoTxt === '' ? null : parseFloat(precoTxt),
+      perda: perdaTxt === '' ? null : parseFloat(perdaTxt)
+    });
+    gravar(CHAVE_PROD, lista);
+
+    document.getElementById('pNome').value = '';
+    document.getElementById('pQtd').value = '';
+    document.getElementById('pValor').value = '';
+    document.getElementById('pPrecoAtual').value = '';
+    document.getElementById('pPerda').value = '';
+    document.getElementById('pNome').focus();
+    renderProd();
+    render();
+    atualizarCompraProdutos();
+  });
+
+  document.getElementById('corpoProd').addEventListener('click', function (e) {
+    var b = e.target.closest('.del');
+    if (!b) return;
+    if (!confirm('Excluir todas as compras deste produto?')) return;
+    var ids = (b.getAttribute('data-ids') || '').split(',');
+    gravar(CHAVE_PROD, ler(CHAVE_PROD).filter(function (p) { return ids.indexOf(p.id) === -1; }));
+    renderProd();
+    render();
+    atualizarCompraProdutos();
+  });
+
+  document.getElementById('btnCsvProd').addEventListener('click', function () {
+    var lista = ler(CHAVE_PROD);
+    if (!lista.length) { alert('Nenhum produto para exportar.'); return; }
+    var c = cfg();
+    var linhas = [['Produto','Data','Quantidade','Unidade','Valor pago','Custo/un','Perda %','Custo real/un','Preco sugerido','Markup','Preco atual','Margem atual %']];
+    lista.forEach(function (p) {
+      var r = calcular(p, c);
+      linhas.push([p.nome, p.data || '', p.qtd, p.unidade, p.valor,
+        r.custoUnit.toFixed(4), r.perdaP.toFixed(1), r.custoReal.toFixed(4),
+        r.precoSug === null ? '' : r.precoSug.toFixed(2),
+        r.markup === null ? '' : r.markup.toFixed(2),
+        p.precoAtual || '',
+        r.margemAtual === null ? '' : (r.margemAtual * 100).toFixed(1)]);
+    });
+    baixarCsv(linhas, 'produtos-hortifruti.csv');
+  });
+
+  document.getElementById('btnLimparProd').addEventListener('click', function () {
+    if (!confirm('Apagar TODOS os produtos? Isso não volta.')) return;
+    localStorage.removeItem(CHAVE_PROD);
+    renderProd();
+  });
+
+  function montarCopia() {
+    var embutido = {
+      app: 'controle-hortifruti',
+      geradoEm: new Date().toISOString(),
+      lancamentos: ler(CHAVE),
+      fixo: localStorage.getItem(CHAVE_FIXO),
+      produtos: ler(CHAVE_PROD),
+      config: localStorage.getItem(CHAVE_CFG)
+    };
+    var abre = '<' + 'script id="dados-embutidos">';
+    var fecha = '<' + '/script>';
+    var inj = abre + 'window.DADOS_EMBUTIDOS=' +
+      JSON.stringify(embutido).replace(/</g, '\\u003c') + ';' + fecha;
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    html = html.replace(new RegExp(abre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?' + fecha + '\\s*'), '');
+    html = html.replace('</head>', inj + '\n</head>');
+    return html;
+  }
+
+  document.getElementById('btnCopia').addEventListener('click', function () {
+    var html = montarCopia();
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'controle-hortifruti-' + hoje() + '.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('btnBackup').addEventListener('click', function () {
+    var pacote = {
+      app: 'controle-hortifruti',
+      versao: 1,
+      geradoEm: new Date().toISOString(),
+      lancamentos: ler(CHAVE),
+      fixo: localStorage.getItem(CHAVE_FIXO),
+      produtos: ler(CHAVE_PROD),
+      config: localStorage.getItem(CHAVE_CFG)
+    };
+    var nome = 'backup-hortifruti-' + hoje() + '.json';
+    var blob = new Blob([JSON.stringify(pacote, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('btnRestaurar').addEventListener('click', function () {
+    document.getElementById('fileRestore').click();
+  });
+
+  document.getElementById('fileRestore').addEventListener('change', function (e) {
+    var arq = e.target.files && e.target.files[0];
+    if (!arq) return;
+    var leitor = new FileReader();
+    leitor.onload = function () {
+      var dados;
+      try { dados = JSON.parse(leitor.result); }
+      catch (err) { alert('Arquivo inválido: não é um backup desta planilha.'); return; }
+      if (!dados || dados.app !== 'controle-hortifruti') {
+        alert('Arquivo inválido: não é um backup desta planilha.'); return;
+      }
+      if (!confirm('Restaurar o backup de ' + (dados.geradoEm ? dados.geradoEm.slice(0, 10).split('-').reverse().join('/') : '?') +
+        '? Os dados atuais deste navegador serão substituídos.')) return;
+
+      gravar(CHAVE, dados.lancamentos || []);
+      if (dados.fixo) localStorage.setItem(CHAVE_FIXO, dados.fixo);
+      else localStorage.removeItem(CHAVE_FIXO);
+      gravar(CHAVE_PROD, dados.produtos || []);
+      if (dados.config) localStorage.setItem(CHAVE_CFG, dados.config);
+      else localStorage.removeItem(CHAVE_CFG);
+
+      alert('Backup restaurado.');
+      location.reload();
+    };
+    leitor.readAsText(arq);
+    e.target.value = '';
+  });
+
+  // Migração: produtos cadastrados antes da integração ganham a data de hoje
+  (function migrarDatas() {
+    var lista = ler(CHAVE_PROD);
+    var mudou = false;
+    lista.forEach(function (p) { if (!p.data) { p.data = hoje(); mudou = true; } });
+    if (mudou) gravar(CHAVE_PROD, lista);
+  })();
+
+  document.getElementById('data').value = hoje();
+  document.getElementById('pData').value = hoje();
+  aplicarModo();
+  render();
+  renderProd();
+  atualizarCompraProdutos();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
